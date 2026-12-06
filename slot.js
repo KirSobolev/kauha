@@ -3,12 +3,19 @@ const symbols = [
   { src: "./poop.jpeg", alt: "Kakka" },
 ];
 const tracks = [...document.querySelectorAll(".reel-track")];
+const stake = document.querySelector(".stake");
+const stakeValue = document.querySelector(".stake-value");
 const play = document.querySelector(".play");
 const result = document.querySelector("#result");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const formatStake = new Intl.NumberFormat("fi-FI", { minimumFractionDigits: 2 });
+let stakeStep = 0;
 
-function makeSymbol(row, index) {
-  const symbol = symbols[(row >> index) & 1];
+stake.addEventListener("click", () => {
+  stakeStep = (stakeStep + 1) % 11;
+  stakeValue.textContent = formatStake.format(stakeStep / 5);
+});
+
+function makeSymbol(symbol) {
   const image = new Image();
   image.src = symbol.src;
   image.alt = symbol.alt;
@@ -20,41 +27,62 @@ function randomRow() {
   return 1 + Math.floor(Math.random() * 7);
 }
 
+async function spinReel(track, symbol, filler, steps, duration, slowdown) {
+  const strip = Array.from({ length: steps - 1 }, filler);
+  const landing = makeSymbol(symbol);
+  strip.push(landing);
+  strip.forEach(image => image.setAttribute("aria-hidden", "true"));
+  track.append(...strip);
+
+  const keyframes = [
+    { transform: "translateY(0)", offset: 0 },
+    { transform: `translateY(-${steps * 100}%)`, offset: 1 },
+  ];
+  if (slowdown) {
+    keyframes.splice(1, 0, {
+      transform: `translateY(-${slowdown.startStep * 100}%)`,
+      easing: "cubic-bezier(.18,.45,.5,1)",
+      offset: slowdown.offset,
+    });
+  }
+  const animation = track.animate(keyframes, {
+    duration,
+    easing: "linear",
+    fill: "forwards",
+  });
+  await animation.finished;
+  landing.removeAttribute("aria-hidden");
+  track.replaceChildren(landing);
+  animation.cancel();
+}
+
 play.addEventListener("click", async () => {
   play.disabled = true;
+  stake.disabled = true;
   result.textContent = "";
   const finalRow = randomRow();
+  const party = finalRow === 0b100;
+  const secondStop = 2700;
+  const lastStop = party ? 6500 : 3600;
+  const stopTimes = [1800, secondStop, lastStop];
+  const landingStep = 6;
+  const spins = tracks.map((track, index) => {
+    const symbol = symbols[(finalRow >> index) & 1];
+    const nearMissReel = party && index === 2;
+    const slowdown = nearMissReel ? { startStep: landingStep, offset: secondStop / lastStop } : undefined;
+    const steps = nearMissReel ? landingStep + 4 : landingStep;
+    const firstSymbol = track.firstElementChild.alt === symbols[0].alt ? 1 : 0;
+    const filler = (_, step) => makeSymbol(
+      symbols[nearMissReel && step >= landingStep - 1 ? 1 : (firstSymbol + step) % 2],
+    );
+    return spinReel(track, symbol, filler, steps, stopTimes[index], slowdown);
+  });
 
-  const rounds = reducedMotion.matches
-    ? [{ active: 3, duration: 450, final: true }]
-    : [
-        { active: 3, duration: 420 },
-        { active: 3, duration: 240 },
-        { active: 3, duration: 190 },
-        { active: 3, duration: 270, settle: true },
-        { active: 2, duration: 330, settle: true },
-        { active: 1, duration: 420, settle: true },
-      ];
-  let locked = 0;
-  for (const { active, duration, settle, final } of rounds) {
-    if (settle) locked |= 1 << (3 - active);
-    // Retain stopped symbols and keep at least one poop in every row.
-    const row = final ? finalRow : ((randomRow() & ~locked) | (finalRow & locked)) || finalRow;
-    await Promise.all(tracks.slice(3 - active).map(async (track, offset) => {
-      const next = makeSymbol(row, 3 - active + offset);
-      next.setAttribute("aria-hidden", "true");
-      track.append(next);
-      const animation = track.animate(
-        [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }],
-        { duration, easing: "ease-in-out", fill: "forwards" },
-      );
-      await animation.finished;
-      next.removeAttribute("aria-hidden");
-      track.replaceChildren(next);
-      animation.cancel();
-    }));
-  }
-
+  await Promise.all(spins.slice(0, 2));
+  if (party) document.body.classList.add("party");
+  await spins[2];
+  document.body.classList.remove("party");
   result.textContent = "Ei kauhaa. Parempi pelionnea ensi kerralla";
   play.disabled = false;
+  stake.disabled = false;
 });

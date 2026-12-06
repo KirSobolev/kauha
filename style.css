@@ -130,21 +130,81 @@ h1 {
   color: var(--ice);
 }
 
+.game-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 10px;
+}
+
+.stake {
+  background: #233eaa;
+  font-variant-numeric: tabular-nums;
+}
+
+.stake-value { color: var(--ice); }
+
 .play {
   background: #65e49a;
   color: #0c3020;
   box-shadow: 0 3px 0 #258d57;
 }
 
-.play:disabled { opacity: .7; cursor: wait; }
+.game-controls .button:disabled { opacity: .7; cursor: wait; }
 
-.back {
-  display: inline-grid;
-  place-items: center;
-  justify-self: center;
-  min-height: 44px;
-  margin-top: 6px;
-  color: var(--ice);
+.game.party .reels {
+  border-color: #ffd269;
+  box-shadow: 0 0 22px #ffd26999;
+}
+
+.game.party::before,
+.game.party::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.game.party::before {
+  background:
+    radial-gradient(ellipse at 5% 10%, #f936b680, transparent 56%),
+    radial-gradient(ellipse at 95% 85%, #15e7ff73, transparent 58%);
+  animation: club-wash 1.15s ease-in-out infinite alternate;
+}
+
+.game.party::after {
+  background:
+    conic-gradient(from var(--laser-angle, 92deg) at 0% 12%,
+      transparent 0deg 8deg, #f490ffba 8deg 9deg, #f936b64c 9deg 15deg, transparent 15deg 32deg,
+      #78faffb3 32deg 33deg, transparent 33deg),
+    conic-gradient(from calc(var(--laser-angle, 92deg) + 145deg) at 100% 88%,
+      transparent 0deg 4deg, #8fffc1b3 4deg 5deg, #29f88244 5deg 12deg, transparent 12deg 24deg,
+      #c3aaffb3 24deg 25deg, transparent 25deg);
+  animation: laser-sweep 1.25s ease-in-out infinite alternate;
+}
+
+@property --laser-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 92deg;
+}
+
+@keyframes club-wash {
+  from { opacity: .38; }
+  to { opacity: .84; }
+}
+
+@keyframes laser-sweep {
+  from { --laser-angle: 54deg; }
+  to { --laser-angle: 136deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game.party::before,
+  .game.party::after {
+    animation: none;
+    opacity: .48;
+  }
 }
 
 :focus-visible {

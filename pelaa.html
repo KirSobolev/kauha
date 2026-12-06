@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101838">
   <title>Kauha-automaatti</title>
-  <link rel="stylesheet" href="./style.css?v=5">
-  <script src="./slot.js?v=2" defer></script>
+  <link rel="stylesheet" href="./style.css?v=7">
+  <script src="./slot.js?v=7" defer></script>
 </head>
 <body class="game">
   <main class="machine">
@@ -17,8 +17,10 @@
       <div class="reel"><div class="reel-track"><img src="./kauha.jpg" alt="Kauha"></div></div>
     </div>
     <p id="result" class="result" role="status"></p>
-    <button class="button play" type="button">Pelaa</button>
-    <a class="back" href="./index.html">Takaisin</a>
+    <div class="game-controls">
+      <button class="button stake" type="button">Panos <span class="stake-value">0,00</span></button>
+      <button class="button play" type="button">Pelaa</button>
+    </div>
   </main>
 </body>
 </html>
