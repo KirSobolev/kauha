@@ -2,21 +2,20 @@
 <html lang="fi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101838">
   <title>Ilman jääpalakauhaa</title>
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
   <script src="./timer.js" defer></script>
 </head>
-<body>
-  <header class="masthead">
-    <a class="brand" href="./index.html" aria-current="page">Kauhapeli</a>
-  </header>
-  <main class="card">
-    <h1>Ilman jääpalakauhaa</h1>
+<body class="home">
+  <main class="home-screen">
     <video class="clip" src="./kauha.mp4" autoplay muted loop playsinline aria-label="Video jääpalakauhasta"></video>
-    <p id="timer" class="timer" role="timer" aria-live="off"></p>
-    <a class="button" href="./pelaa.html">Hanki uusi tästä</a>
+    <div class="home-controls">
+      <h1>Ilman jääpalakauhaa</h1>
+      <p id="timer" class="timer" role="timer" aria-live="off"></p>
+      <a class="button" href="./pelaa.html">Hanki uusi tästä</a>
+    </div>
   </main>
 </body>
 </html>
