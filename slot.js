@@ -12,6 +12,8 @@ const AudioContextClass = window.AudioContext ?? window.webkitAudioContext;
 const audio = AudioContextClass ? new AudioContextClass() : null;
 const normalSound = loadSound("normal.mp3", 3831);
 const nearMissSounds = [loadSound("eieiei.mp3", 2833), loadSound("tuleko.mp3", 2740)];
+const nearMissRow = 0b100;
+const otherRows = [0b001, 0b010, 0b011, 0b101, 0b110, 0b111];
 let stakeStep = 0;
 
 async function loadSound(file, fallbackDuration) {
@@ -51,7 +53,8 @@ function makeSymbol(symbol) {
 
 // Each set bit represents a poop. Excluding zero excludes the all-scoop row.
 function randomRow() {
-  return 1 + Math.floor(Math.random() * 7);
+  if (Math.random() < 0.33) return nearMissRow;
+  return otherRows[Math.floor(Math.random() * otherRows.length)];
 }
 
 async function spinReel(track, symbol, filler, steps, duration, slowdown) {
@@ -88,7 +91,7 @@ play.addEventListener("click", async () => {
   stake.disabled = true;
   result.textContent = "";
   const finalRow = randomRow();
-  const party = finalRow === 0b100;
+  const party = finalRow === nearMissRow;
   // Unlock audio directly from the button press so the second cue can play on phones.
   const audioReady = audio?.resume().catch(() => {});
   const partySound = party ? nearMissSounds[Math.floor(Math.random() * nearMissSounds.length)] : null;
