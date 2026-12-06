@@ -8,7 +8,34 @@ const stakeValue = document.querySelector(".stake-value");
 const play = document.querySelector(".play");
 const result = document.querySelector("#result");
 const formatStake = new Intl.NumberFormat("fi-FI", { minimumFractionDigits: 2 });
+const AudioContextClass = window.AudioContext ?? window.webkitAudioContext;
+const audio = AudioContextClass ? new AudioContextClass() : null;
+const normalSound = loadSound("normal.mp3", 3831);
+const nearMissSounds = [loadSound("eieiei.mp3", 2833), loadSound("tuleko.mp3", 2740)];
 let stakeStep = 0;
+
+async function loadSound(file, fallbackDuration) {
+  try {
+    if (audio) {
+      const response = await fetch(`./${file}`);
+      if (response.ok) {
+        const buffer = await audio.decodeAudioData(await response.arrayBuffer());
+        return { buffer, duration: buffer.duration * 1000 };
+      }
+    }
+  } catch {
+    // Keep reel timing available if the sound cannot load or decode.
+  }
+  return { duration: fallbackDuration };
+}
+
+function scheduleSound(sound, start) {
+  if (!sound?.buffer || audio?.state !== "running") return;
+  const source = audio.createBufferSource();
+  source.buffer = sound.buffer;
+  source.connect(audio.destination);
+  source.start(start);
+}
 
 stake.addEventListener("click", () => {
   stakeStep = (stakeStep + 1) % 11;
@@ -62,9 +89,16 @@ play.addEventListener("click", async () => {
   result.textContent = "";
   const finalRow = randomRow();
   const party = finalRow === 0b100;
-  const secondStop = 2700;
-  const lastStop = party ? 6500 : 3600;
-  const stopTimes = [1800, secondStop, lastStop];
+  // Unlock audio directly from the button press so the second cue can play on phones.
+  const audioReady = audio?.resume().catch(() => {});
+  const partySound = party ? nearMissSounds[Math.floor(Math.random() * nearMissSounds.length)] : null;
+  const [normal, finale] = await Promise.all([normalSound, partySound, audioReady]);
+  const secondStop = party ? normal.duration : normal.duration * 0.75;
+  const lastStop = normal.duration + (finale?.duration ?? 0);
+  const stopTimes = [normal.duration * (party ? 2 / 3 : 0.5), secondStop, lastStop];
+  const audioStart = audio?.currentTime ?? 0;
+  scheduleSound(normal, audioStart);
+  scheduleSound(finale, audioStart + normal.duration / 1000);
   const landingStep = 6;
   const spins = tracks.map((track, index) => {
     const symbol = symbols[(finalRow >> index) & 1];
