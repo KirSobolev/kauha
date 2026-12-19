@@ -1,4 +1,4 @@
-const start = Date.parse("2026-05-10T22:25:00+03:00");
+const start = Date.parse("2026-12-09T14:00:00+02:00");
 const timer = document.querySelector("#timer");
 
 function updateTimer() {
@@ -13,3 +13,11 @@ function updateTimer() {
 
 updateTimer();
 setInterval(updateTimer, 250);
+
+const clip = document.querySelector(".clip");
+const soundToggle = document.querySelector(".sound-toggle");
+soundToggle.addEventListener("click", () => {
+  clip.muted = !clip.muted;
+  soundToggle.textContent = clip.muted ? "Äänet päälle" : "Äänet pois";
+  if (clip.paused) clip.play();
+});

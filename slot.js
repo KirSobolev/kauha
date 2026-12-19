@@ -1,6 +1,6 @@
 const symbols = [
   { src: "./kauha.jpg", alt: "Kauha" },
-  { src: "./poop.jpeg", alt: "Kakka" },
+  { src: "./poop.png", alt: "Kakka" },
 ];
 const tracks = [...document.querySelectorAll(".reel-track")];
 const stake = document.querySelector(".stake");
