@@ -16,8 +16,18 @@ setInterval(updateTimer, 250);
 
 const clip = document.querySelector(".clip");
 const soundToggle = document.querySelector(".sound-toggle");
-soundToggle.addEventListener("click", () => {
-  clip.muted = !clip.muted;
+function setMuted(muted) {
+  clip.muted = muted;
   soundToggle.textContent = clip.muted ? "Äänet päälle" : "Äänet pois";
-  if (clip.paused) clip.play();
+}
+
+clip.play().catch((error) => {
+  if (error.name !== "NotAllowedError") return;
+  setMuted(true);
+  clip.play().catch(() => { clip.controls = true; });
+});
+
+soundToggle.addEventListener("click", () => {
+  setMuted(!clip.muted);
+  if (clip.paused) clip.play().catch(() => { clip.controls = true; });
 });
